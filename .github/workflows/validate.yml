@@ -42,8 +42,24 @@ jobs:
       - name: Validate PowerShell syntax when scripts are present
         shell: pwsh
         run: |
-          $scripts = Get-ChildItem -Path . -Recurse -Filter *.ps1 -File |
-            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+          $v1Dir = Join-Path $env:RUNNER_TEMP "blackheart-v1"
+          $v2Dir = Join-Path $env:RUNNER_TEMP "blackheart-v2"
+          Expand-Archive -LiteralPath "downloads/BLACKHEART_Windows_CMD_Toolkit.zip" -DestinationPath $v1Dir
+          Expand-Archive -LiteralPath "downloads/BLACKHEART_Windows_Toolkit_V2.zip" -DestinationPath $v2Dir
+          $expected = @(
+            (Join-Path $v1Dir "BLACKHEART_WINDOWS_TOOLKIT.bat"),
+            (Join-Path $v1Dir "README_GUIDE.md"),
+            (Join-Path $v2Dir "BLACKHEART_WINDOWS_TOOLKIT.bat"),
+            (Join-Path $v2Dir "BLACKHEART_TOOLKIT_V2.ps1"),
+            (Join-Path $v2Dir "README_GUIDE.md")
+          )
+          $missing = $expected | Where-Object { -not (Test-Path $_ -PathType Leaf) }
+          if ($missing) {
+            Write-Error "Expected package member(s) missing: $($missing -join ', ')"
+          }
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "BLACKHEART_V1_DIR=$v1Dir"
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "BLACKHEART_V2_DIR=$v2Dir"
+          $scripts = Get-ChildItem -Path $v2Dir -Recurse -Filter *.ps1 -File
           foreach ($script in $scripts) {
             $tokens = $null
             $parseErrors = $null
@@ -59,13 +75,19 @@ jobs:
           }
           Write-Host "Validated syntax for $($scripts.Count) PowerShell file(s)."
 
-      - name: Check batch files when present
+      - name: Check batch launchers
         shell: pwsh
         run: |
-          $batchFiles = Get-ChildItem -Path . -Recurse -Include *.bat,*.cmd -File |
-            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
-          $empty = $batchFiles | Where-Object { $_.Length -eq 0 }
-          if ($empty) {
-            Write-Error "Empty batch file(s): $($empty.FullName -join ', ')"
+          $launchers = @(
+            (Join-Path $env:BLACKHEART_V1_DIR "BLACKHEART_WINDOWS_TOOLKIT.bat"),
+            (Join-Path $env:BLACKHEART_V2_DIR "BLACKHEART_WINDOWS_TOOLKIT.bat")
+          )
+          foreach ($launcher in $launchers) {
+            if (-not (Test-Path $launcher -PathType Leaf) -or (Get-Item $launcher).Length -eq 0) {
+              Write-Error "Missing or empty batch launcher: $launcher"
+            }
+            if ((Get-Content -LiteralPath $launcher -TotalCount 1) -notmatch '^@echo off$') {
+              Write-Error "Unexpected batch launcher header: $launcher"
+            }
           }
-          Write-Host "Checked $($batchFiles.Count) batch file(s) for non-empty content."
+          Write-Host "Both original batch launchers are present and non-empty."

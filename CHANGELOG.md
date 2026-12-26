@@ -1,42 +1,29 @@
 # Changelog
 
-This changelog separates repository changes from toolkit functionality.
-Software behavior is not claimed unless it can be verified against source.
+Toolkit behavior below is summarized from the original source files and included guides. Source inspection and archive validation are not equivalent to a Windows runtime test.
 
-## Unreleased
+## V2.0.0 — Original V2 package
 
-### Repository
+- Expanded batch launcher + Windows PowerShell toolkit with 26 menu choices.
+- Added dashboard; system/hardware/storage/driver/security/startup/process/application inventories; event/crash/WHEA analysis; network and repair tools; battery, restore-point, SHA-256, winget, TEMP cleanup, and HTML report options.
+- Published original ZIP as a V2.0.0 GitHub Release asset. See [V2 release notes](https://github.com/Black-Heart-9/BLACK-HEART-Windows-CMD-Toolkit/releases/tag/v2.0.0).
 
-- Replaced the one-line landing page with an accurate project status and
-  documentation index.
-- Added preliminary safety, contribution, security, troubleshooting, and
-  version-status documentation.
-- Added GitHub issue and pull request templates and a Windows-based validation
-  workflow.
-- Added checks for Markdown links, optional PowerShell syntax, batch file
-  presence, and ZIP integrity.
+## V1.0.0 — Original V1 package
 
-### Toolkit
+- Batch-file toolkit with 14 menu choices for system reports, SFC/DISM, CHKDSK, network diagnostics/reset, battery, driver and event reports, winget, and built-in Windows tools.
+- Published original ZIP as a V1.0.0 GitHub Release asset. See [V1 release notes](https://github.com/Black-Heart-9/BLACK-HEART-Windows-CMD-Toolkit/releases/tag/v1.0.0).
 
-- No application source or package was present to inspect; no toolkit behavior
-  or bug fix is claimed.
+## Repository improvements
 
-## V1 — Original version identity unverified
+- Added the original V1 and V2 ZIP packages to `downloads/` without repackaging or modifying them.
+- Verified ZIP CRC integrity, extracted copies to temporary review directories, inspected the complete source and included guides, and calculated SHA-256 digests.
+- Published both original archives as release assets and verified the downloaded release assets match the repository ZIPs byte-for-byte.
+- Reworked the main README and version-specific installation, feature, safety, troubleshooting, and menu documentation from the actual package contents.
+- Added actual release/download links and the version/checksum manifest.
 
-The V1 package and source were not present in the repository or accessible
-workspace. Original features and release contents are not documented because
-they could not be verified.
+## Known source limitations
 
-## V2 — Original version identity unverified
-
-The V2 package and source were not present in the repository or accessible
-workspace. Original features and release contents are not documented because
-they could not be verified.
-
-## Planned repository work
-
-- Recover and inspect the original V1 and V2 source and ZIP packages.
-- Audit source behavior and dependencies, then document verified menus and
-  requirements.
-- Publish checksummed release assets only after validating their original
-  packages and obtaining authorization to distribute them.
+- V1 elevates the entire session, hard-codes its CHKDSK option to C:, and does not consistently check Windows command exit codes.
+- V2 TEMP cleanup recursively attempts to remove TEMP folder contents after confirmation; the size estimate may undercount nested files.
+- V2's report/error handling can leave partial reports without a prominent failure message.
+- No Windows runtime test is claimed.

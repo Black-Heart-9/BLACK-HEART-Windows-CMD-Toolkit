@@ -1,22 +1,19 @@
 # Version and download manifest
 
-No original packages are stored in this repository, no GitHub releases or tags
-are present, and no package checksums can be calculated. No downloadable
-artifacts are linked here.
+These are the original ZIP files committed under `downloads/` and attached unchanged to their published releases. Both archives passed ZIP CRC validation. Each release asset was downloaded again from GitHub and compared byte-for-byte with the repository copy.
 
-| Project-request filename | Identified as | Present and verified? | Release |
-| --- | --- | --- | --- |
-| `BLACKHEART_Windows_CMD_Toolkit.zip` | V1 original package | No | Not published |
-| `BLACKHEART_Windows_Toolkit_V2.zip` | V2 original package | No | Not published |
+| Version | Original package | Size | SHA-256 | Release | Direct asset |
+| --- | --- | ---: | --- | --- | --- |
+| V1.0.0 | `BLACKHEART_Windows_CMD_Toolkit.zip` | 5,908 bytes | `40ec6500d38d6d5fc6c490f11706294242ea263b721865ff40636c72fa428687` | [V1 release](https://github.com/Black-Heart-9/BLACK-HEART-Windows-CMD-Toolkit/releases/tag/v1.0.0) | [Download V1 ZIP](https://github.com/Black-Heart-9/BLACK-HEART-Windows-CMD-Toolkit/releases/download/v1.0.0/BLACKHEART_Windows_CMD_Toolkit.zip) |
+| V2.0.0 | `BLACKHEART_Windows_Toolkit_V2.zip` | 10,693 bytes | `c4c467d543beb0af655b3291e5784b1cde387d3389c63e7da752054dab9f11c7` | [V2 release](https://github.com/Black-Heart-9/BLACK-HEART-Windows-CMD-Toolkit/releases/tag/v2.0.0) | [Download V2 ZIP](https://github.com/Black-Heart-9/BLACK-HEART-Windows-CMD-Toolkit/releases/download/v2.0.0/BLACKHEART_Windows_Toolkit_V2.zip) |
 
-The filenames above were supplied in the project request; they are not
-download links and do not prove package contents. Do not create release tags or
-assets until the original archives are available, their contents and integrity
-are checked, and distribution is authorized. Publish SHA-256 values for the
-exact assets when releases are prepared.
+## Verify a downloaded file
 
-## Planned release identities
+In PowerShell, run the command for the downloaded package and compare the SHA-256 result with the exact version above:
 
-The proposed `v1.0.0` and `v2.0.0` tags have not been created. Their titles,
-notes, requirements, and known limitations must be based on inspection of the
-corresponding original package rather than inferred from the version labels.
+```powershell
+Get-FileHash .\BLACKHEART_Windows_CMD_Toolkit.zip -Algorithm SHA256
+Get-FileHash .\BLACKHEART_Windows_Toolkit_V2.zip -Algorithm SHA256
+```
+
+Do not run an archive if its digest differs. The V2 release is the latest supplied version.
