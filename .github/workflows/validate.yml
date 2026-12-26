@@ -1,0 +1,71 @@
+name: Validate repository
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate required documentation and Markdown links
+        shell: pwsh
+        run: |
+          $required = @(
+            "README.md",
+            "CHANGELOG.md",
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+            "docs/INSTALLATION.md",
+            "docs/USER_GUIDE.md",
+            "docs/V1_GUIDE.md",
+            "docs/V2_GUIDE.md",
+            "docs/FEATURES.md",
+            "docs/TROUBLESHOOTING.md",
+            "docs/SAFETY.md",
+            "docs/FAQ.md",
+            "downloads/VERSION-MANIFEST.md"
+          )
+          $missing = $required | Where-Object { -not (Test-Path $_ -PathType Leaf) }
+          if ($missing) {
+            Write-Error "Required files are missing: $($missing -join ', ')"
+          }
+          python .github/scripts/validate_repository.py
+
+      - name: Validate PowerShell syntax when scripts are present
+        shell: pwsh
+        run: |
+          $scripts = Get-ChildItem -Path . -Recurse -Filter *.ps1 -File |
+            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $script.FullName,
+              [ref]$tokens,
+              [ref]$parseErrors
+            ) | Out-Null
+            if ($parseErrors.Count -gt 0) {
+              $parseErrors | ForEach-Object { Write-Error "$($script.FullName): $_" }
+              exit 1
+            }
+          }
+          Write-Host "Validated syntax for $($scripts.Count) PowerShell file(s)."
+
+      - name: Check batch files when present
+        shell: pwsh
+        run: |
+          $batchFiles = Get-ChildItem -Path . -Recurse -Include *.bat,*.cmd -File |
+            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+          $empty = $batchFiles | Where-Object { $_.Length -eq 0 }
+          if ($empty) {
+            Write-Error "Empty batch file(s): $($empty.FullName -join ', ')"
+          }
+          Write-Host "Checked $($batchFiles.Count) batch file(s) for non-empty content."
